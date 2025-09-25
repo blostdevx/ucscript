@@ -5,10 +5,12 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Search, Filter, Shield, LogOut, Moon, Sun } from 'lucide-react';
 import WriteupCard, { type Writeup } from './WriteupCard';
+import { writeups, availableCategories } from '@/data/writeups';
+import type { WriteupData } from '@/data/writeups';
 
 interface DashboardProps {
   onLogout: () => void;
-  onViewWriteup: (writeup: Writeup) => void;
+  onViewWriteup: (writeup: WriteupData) => void;
   isDarkMode: boolean;
   onToggleTheme: () => void;
 }
@@ -18,31 +20,7 @@ export default function Dashboard({ onLogout, onViewWriteup, isDarkMode, onToggl
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedDifficulty, setSelectedDifficulty] = useState<string | null>(null);
 
-  // TODO: Replace with actual writeups data
-  const writeups: Writeup[] = [];
-
-  const availableCategories = [
-    'TryHackMe',
-    'HackTheBox',
-    'Web Security',
-    'Binary Exploitation', 
-    'Network Security',
-    'Active Directory',
-    'Red Team',
-    'Blue Team',
-    'MITRE ATT&CK',
-    'Forensics',
-    'Malware Analysis',
-    'Cloud Security',
-    'Mobile Security',
-    'Cryptography',
-    'Social Engineering',
-    'Physical Security',
-    'OSINT',
-    'Vulnerability Research',
-    'Incident Response',
-    'Threat Hunting'
-  ];
+  // Load writeups from data source
   
   const categories = writeups.length > 0 ? Array.from(new Set(writeups.map(w => w.category))) : availableCategories;
   const difficulties = ['Beginner', 'Intermediate', 'Advanced'];
@@ -272,7 +250,7 @@ export default function Dashboard({ onLogout, onViewWriteup, isDarkMode, onToggl
                 <WriteupCard 
                   key={writeup.id} 
                   writeup={writeup} 
-                  onView={onViewWriteup} 
+                  onView={(w) => onViewWriteup(w as WriteupData)} 
                 />
               ))}
             </div>

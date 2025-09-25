@@ -1,11 +1,12 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Calendar, Clock, Shield, Download, Copy } from 'lucide-react';
-import type { Writeup } from './WriteupCard';
+import { ArrowLeft, Calendar, Clock, Shield, Download, Copy, User, ExternalLink } from 'lucide-react';
+import { parseMarkdown, extractTableOfContents } from '@/utils/markdown';
+import type { WriteupData } from '@/data/writeups';
 
 interface WriteupViewerProps {
-  writeup: Writeup;
+  writeup: WriteupData;
   onBack: () => void;
 }
 
@@ -23,13 +24,30 @@ export default function WriteupViewer({ writeup, onBack }: WriteupViewerProps) {
     }
   };
 
-  const handleCopy = () => {
-    console.log('Copy writeup content');
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(writeup.content);
+      console.log('Writeup content copied to clipboard');
+    } catch (error) {
+      console.error('Failed to copy content:', error);
+    }
   };
 
   const handleDownload = () => {
-    console.log('Download writeup');
+    const blob = new Blob([writeup.content], { type: 'text/markdown' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${writeup.title.replace(/[^a-zA-Z0-9]/g, '-')}.md`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
+
+  // Parse markdown content and extract TOC
+  const parsedContent = parseMarkdown(writeup.content);
+  const tableOfContents = extractTableOfContents(writeup.content);
 
   return (
     <div className="min-h-screen bg-background">
@@ -90,6 +108,12 @@ export default function WriteupViewer({ writeup, onBack }: WriteupViewerProps) {
                 <Clock className="h-4 w-4" />
                 <span data-testid="readtime-writeup">{writeup.readTime}</span>
               </div>
+              {writeup.author && (
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <User className="h-4 w-4" />
+                  <span data-testid="author-writeup">{writeup.author}</span>
+                </div>
+              )}
               <Badge variant="secondary" className="font-mono" data-testid="badge-category">
                 {writeup.category}
               </Badge>
@@ -116,49 +140,86 @@ export default function WriteupViewer({ writeup, onBack }: WriteupViewerProps) {
             </div>
           </CardHeader>
           
-          <CardContent className="prose prose-slate dark:prose-invert max-w-none">
-            <div className="space-y-6" data-testid="content-writeup">
-              <section>
-                <h2 className="text-xl font-mono font-semibold mb-3">Resumen Ejecutivo</h2>
-                <p className="text-foreground">
-                  Durante la evaluación de seguridad de la aplicación web, se identificó una vulnerabilidad crítica 
-                  de SQL injection en el formulario de autenticación. Esta vulnerabilidad permite a un atacante 
-                  bypasear la autenticación y potencialmente extraer información sensible de la base de datos.
-                </p>
-              </section>
-              
-              <section>
-                <h2 className="text-xl font-mono font-semibold mb-3">Detalles Técnicos</h2>
-                <div className="bg-muted p-4 rounded-lg border">
-                  <h3 className="font-mono font-medium mb-2">Payload utilizado:</h3>
-                  <code className="block bg-background p-3 rounded border font-mono text-sm">
-                    username: admin' OR '1'='1' --
-                    <br />
-                    password: cualquier_valor
-                  </code>
+          <CardContent>
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+              {/* Table of Contents - Only show if there are headings */}
+              {tableOfContents.length > 0 && (
+                <div className="lg:col-span-1">
+                  <div className="sticky top-6">
+                    <Card className="bg-muted/30">
+                      <CardHeader className="pb-3">
+                        <CardTitle className="text-sm font-mono">Tabla de Contenidos</CardTitle>
+                      </CardHeader>
+                      <CardContent className="pt-0">
+                        <nav className="space-y-1">
+                          {tableOfContents.map((item, index) => (
+                            <a
+                              key={index}
+                              href={`#${item.id}`}
+                              className={`block text-sm hover:text-foreground transition-colors ${
+                                item.level === 1 ? 'font-medium text-foreground' :
+                                item.level === 2 ? 'pl-3 text-muted-foreground' :
+                                'pl-6 text-muted-foreground/80'
+                              }`}
+                              data-testid={`toc-item-${item.id}`}
+                            >
+                              {item.title}
+                            </a>
+                          ))}
+                        </nav>
+                      </CardContent>
+                    </Card>
+                  </div>
                 </div>
-              </section>
+              )}
               
-              <section>
-                <h2 className="text-xl font-mono font-semibold mb-3">Impacto</h2>
-                <ul className="list-disc pl-6 space-y-2 text-foreground">
-                  <li>Bypass completo del sistema de autenticación</li>
-                  <li>Acceso no autorizado a funcionalidades administrativas</li>
-                  <li>Potencial extracción de datos sensibles</li>
-                  <li>Compromiso de la integridad del sistema</li>
-                </ul>
-              </section>
-              
-              <section>
-                <h2 className="text-xl font-mono font-semibold mb-3">Recomendaciones</h2>
-                <ol className="list-decimal pl-6 space-y-2 text-foreground">
-                  <li>Implementar prepared statements o consultas parametrizadas</li>
-                  <li>Validar y sanitizar todas las entradas del usuario</li>
-                  <li>Aplicar el principio de menor privilegio en la base de datos</li>
-                  <li>Implementar web application firewall (WAF)</li>
-                  <li>Realizar auditorías de seguridad regulares</li>
-                </ol>
-              </section>
+              {/* Main Content */}
+              <div className={tableOfContents.length > 0 ? "lg:col-span-3" : "lg:col-span-4"}>
+                <div 
+                  className="prose prose-slate dark:prose-invert max-w-none"
+                  dangerouslySetInnerHTML={{ __html: parsedContent }}
+                  data-testid="content-writeup"
+                />
+                
+                {/* Additional Information */}
+                {(writeup.tools || writeup.references) && (
+                  <div className="mt-8 pt-8 border-t border-border space-y-6">
+                    {writeup.tools && writeup.tools.length > 0 && (
+                      <div>
+                        <h3 className="text-lg font-mono font-semibold mb-3">Herramientas Utilizadas</h3>
+                        <div className="flex flex-wrap gap-2">
+                          {writeup.tools.map((tool, index) => (
+                            <Badge key={index} variant="secondary" className="font-mono">
+                              {tool}
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    
+                    {writeup.references && writeup.references.length > 0 && (
+                      <div>
+                        <h3 className="text-lg font-mono font-semibold mb-3">Referencias</h3>
+                        <ul className="space-y-2">
+                          {writeup.references.map((ref, index) => (
+                            <li key={index}>
+                              <a 
+                                href={ref} 
+                                target="_blank" 
+                                rel="noopener noreferrer"
+                                className="text-primary hover:underline flex items-center gap-1 text-sm"
+                              >
+                                <ExternalLink className="h-3 w-3" />
+                                {ref}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
           </CardContent>
         </Card>

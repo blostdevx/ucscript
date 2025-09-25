@@ -8,7 +8,7 @@ import { useAuth } from "@/hooks/useAuth";
 import LoginForm from "@/components/LoginForm";
 import Dashboard from "@/components/Dashboard";
 import WriteupViewer from "@/components/WriteupViewer";
-import type { Writeup } from "@/components/WriteupCard";
+import type { WriteupData } from "@/data/writeups";
 
 type AppView = 'login' | 'dashboard' | 'writeup';
 
@@ -16,7 +16,7 @@ function AppContent() {
   const { isAuthenticated, login, logout, isLoading, error } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const [currentView, setCurrentView] = useState<AppView>('dashboard');
-  const [selectedWriteup, setSelectedWriteup] = useState<Writeup | null>(null);
+  const [selectedWriteup, setSelectedWriteup] = useState<WriteupData | null>(null);
 
   // Redirect to login if not authenticated
   useEffect(() => {
@@ -40,7 +40,7 @@ function AppContent() {
     setSelectedWriteup(null);
   };
 
-  const handleViewWriteup = (writeup: Writeup) => {
+  const handleViewWriteup = (writeup: WriteupData) => {
     setSelectedWriteup(writeup);
     setCurrentView('writeup');
   };

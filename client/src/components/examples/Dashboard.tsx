@@ -1,12 +1,12 @@
 import Dashboard from '../Dashboard';
-import type { Writeup } from '../WriteupCard';
+import type { WriteupData } from '@/data/writeups';
 
 export default function DashboardExample() {
   const handleLogout = () => {
     console.log('Logout triggered');
   };
 
-  const handleViewWriteup = (writeup: Writeup) => {
+  const handleViewWriteup = (writeup: WriteupData) => {
     console.log('View writeup:', writeup.title);
   };
 
