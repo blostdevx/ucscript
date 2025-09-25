@@ -63,8 +63,8 @@ export default function WriteupCard({ writeup, onView }: WriteupCardProps) {
       </CardHeader>
       
       <CardContent className="pt-0">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             <Badge 
               className={`${getDifficultyColor(writeup.difficulty)} font-mono text-xs`}
               data-testid={`badge-difficulty-${writeup.id}`}
@@ -73,8 +73,8 @@ export default function WriteupCard({ writeup, onView }: WriteupCardProps) {
               {writeup.difficulty}
             </Badge>
             
-            <div className="flex gap-1">
-              {writeup.tags.slice(0, 2).map((tag, index) => (
+            <div className="flex flex-wrap gap-1">
+              {writeup.tags.slice(0, 3).map((tag, index) => (
                 <Badge 
                   key={index} 
                   variant="outline" 
@@ -84,9 +84,9 @@ export default function WriteupCard({ writeup, onView }: WriteupCardProps) {
                   {tag}
                 </Badge>
               ))}
-              {writeup.tags.length > 2 && (
+              {writeup.tags.length > 3 && (
                 <Badge variant="outline" className="text-xs" data-testid={`tag-more-${writeup.id}`}>
-                  +{writeup.tags.length - 2}
+                  +{writeup.tags.length - 3}
                 </Badge>
               )}
             </div>
@@ -95,10 +95,10 @@ export default function WriteupCard({ writeup, onView }: WriteupCardProps) {
           <Button 
             size="sm" 
             onClick={() => onView(writeup)}
-            className="font-mono"
+            className="font-mono w-full justify-center"
             data-testid={`button-view-${writeup.id}`}
           >
-            Ver
+            Ver Writeup
             <ExternalLink className="h-3 w-3 ml-1" />
           </Button>
         </div>

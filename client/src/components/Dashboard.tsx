@@ -18,74 +18,36 @@ export default function Dashboard({ onLogout, onViewWriteup, isDarkMode, onToggl
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedDifficulty, setSelectedDifficulty] = useState<string | null>(null);
 
-  // TODO: remove mock data
-  const mockWriteups: Writeup[] = [
-    {
-      id: '1',
-      title: 'SQL Injection en Login Form',
-      description: 'Análisis detallado de vulnerabilidad SQL injection encontrada en formulario de autenticación web.',
-      category: 'Web Security',
-      difficulty: 'Intermediate',
-      date: '2024-09-20',
-      readTime: '15 min',
-      tags: ['SQL', 'Web', 'Authentication', 'OWASP']
-    },
-    {
-      id: '2',
-      title: 'Buffer Overflow en Aplicación C',
-      description: 'Explotación de buffer overflow en aplicación legacy desarrollada en C.',
-      category: 'Binary Exploitation',
-      difficulty: 'Advanced',
-      date: '2024-09-18',
-      readTime: '25 min',
-      tags: ['C', 'Binary', 'Memory', 'Exploitation']
-    },
-    {
-      id: '3',
-      title: 'XSS Reflected en E-commerce',
-      description: 'Descubrimiento y explotación de vulnerabilidad XSS reflejado en plataforma de e-commerce.',
-      category: 'Web Security',
-      difficulty: 'Beginner',
-      date: '2024-09-15',
-      readTime: '10 min',
-      tags: ['XSS', 'JavaScript', 'Web', 'E-commerce']
-    },
-    {
-      id: '4',
-      title: 'Privilege Escalation en Linux',
-      description: 'Técnicas de escalación de privilegios en sistemas Linux utilizando SUID binaries.',
-      category: 'System Security',
-      difficulty: 'Intermediate',
-      date: '2024-09-12',
-      readTime: '20 min',
-      tags: ['Linux', 'SUID', 'Privilege Escalation', 'System']
-    },
-    {
-      id: '5',
-      title: 'Social Engineering Attack',
-      description: 'Análisis de ataque de ingeniería social exitoso y medidas de prevención.',
-      category: 'Social Engineering',
-      difficulty: 'Beginner',
-      date: '2024-09-10',
-      readTime: '12 min',
-      tags: ['Social', 'Phishing', 'Human Factor', 'Psychology']
-    },
-    {
-      id: '6',
-      title: 'ARP Spoofing en Red Corporativa',
-      description: 'Implementación de ataque ARP spoofing para interceptar tráfico en red corporativa.',
-      category: 'Network Security',
-      difficulty: 'Advanced',
-      date: '2024-09-08',
-      readTime: '30 min',
-      tags: ['Network', 'ARP', 'MITM', 'Corporate']
-    }
-  ];
+  // TODO: Replace with actual writeups data
+  const writeups: Writeup[] = [];
 
-  const categories = Array.from(new Set(mockWriteups.map(w => w.category)));
+  const availableCategories = [
+    'TryHackMe',
+    'HackTheBox',
+    'Web Security',
+    'Binary Exploitation', 
+    'Network Security',
+    'Active Directory',
+    'Red Team',
+    'Blue Team',
+    'MITRE ATT&CK',
+    'Forensics',
+    'Malware Analysis',
+    'Cloud Security',
+    'Mobile Security',
+    'Cryptography',
+    'Social Engineering',
+    'Physical Security',
+    'OSINT',
+    'Vulnerability Research',
+    'Incident Response',
+    'Threat Hunting'
+  ];
+  
+  const categories = writeups.length > 0 ? Array.from(new Set(writeups.map(w => w.category))) : availableCategories;
   const difficulties = ['Beginner', 'Intermediate', 'Advanced'];
 
-  const filteredWriteups = mockWriteups.filter(writeup => {
+  const filteredWriteups = writeups.filter(writeup => {
     const matchesSearch = writeup.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          writeup.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          writeup.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
@@ -96,33 +58,33 @@ export default function Dashboard({ onLogout, onViewWriteup, isDarkMode, onToggl
   });
 
   const stats = {
-    total: mockWriteups.length,
-    beginner: mockWriteups.filter(w => w.difficulty === 'Beginner').length,
-    intermediate: mockWriteups.filter(w => w.difficulty === 'Intermediate').length,
-    advanced: mockWriteups.filter(w => w.difficulty === 'Advanced').length
+    total: writeups.length,
+    beginner: writeups.filter(w => w.difficulty === 'Beginner').length,
+    intermediate: writeups.filter(w => w.difficulty === 'Intermediate').length,
+    advanced: writeups.filter(w => w.difficulty === 'Advanced').length
   };
 
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
       <header className="border-b border-border bg-card">
-        <div className="max-w-7xl mx-auto px-6 py-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2 p-2 bg-primary/10 rounded-lg">
+            <div className="flex items-center gap-3 min-w-0 flex-1">
+              <div className="flex items-center gap-2 p-2 bg-primary/10 rounded-lg flex-shrink-0">
                 <Shield className="h-6 w-6 text-primary" />
               </div>
-              <div>
-                <h1 className="text-xl font-mono font-bold" data-testid="title-dashboard">
+              <div className="min-w-0">
+                <h1 className="text-lg sm:text-xl font-mono font-bold truncate" data-testid="title-dashboard">
                   Writeups de Ciberseguridad
                 </h1>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-xs sm:text-sm text-muted-foreground truncate">
                   Universidad Católica - Diplomado de Ciberseguridad
                 </p>
               </div>
             </div>
             
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-shrink-0">
               <Button
                 variant="ghost"
                 size="icon"
@@ -134,20 +96,29 @@ export default function Dashboard({ onLogout, onViewWriteup, isDarkMode, onToggl
               <Button
                 variant="outline"
                 onClick={onLogout}
-                className="gap-2"
+                className="gap-2 hidden sm:flex"
                 data-testid="button-logout"
               >
                 <LogOut className="h-4 w-4" />
                 Cerrar Sesión
+              </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={onLogout}
+                className="sm:hidden"
+                data-testid="button-logout-mobile"
+              >
+                <LogOut className="h-4 w-4" />
               </Button>
             </div>
           </div>
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto px-6 py-8 space-y-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 sm:space-y-8">
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">Total Writeups</CardTitle>
@@ -205,35 +176,40 @@ export default function Dashboard({ onLogout, onViewWriteup, isDarkMode, onToggl
               />
             </div>
             
-            <div className="flex flex-wrap gap-2">
-              <div className="flex flex-wrap gap-1">
-                <span className="text-sm font-medium text-muted-foreground mr-2">Categorías:</span>
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm font-medium text-muted-foreground">Categorías:</span>
                 <Badge
                   variant={selectedCategory === null ? "default" : "outline"}
-                  className="cursor-pointer"
+                  className="cursor-pointer hover-elevate"
                   onClick={() => setSelectedCategory(null)}
                   data-testid="filter-category-all"
                 >
                   Todas
                 </Badge>
-                {categories.map(category => (
+                {categories.slice(0, 6).map(category => (
                   <Badge
                     key={category}
                     variant={selectedCategory === category ? "default" : "outline"}
-                    className="cursor-pointer"
+                    className="cursor-pointer hover-elevate"
                     onClick={() => setSelectedCategory(category)}
                     data-testid={`filter-category-${category.replace(/\s+/g, '-').toLowerCase()}`}
                   >
                     {category}
                   </Badge>
                 ))}
+                {categories.length > 6 && (
+                  <Badge variant="outline" className="text-xs">
+                    +{categories.length - 6} más
+                  </Badge>
+                )}
               </div>
               
-              <div className="flex flex-wrap gap-1">
-                <span className="text-sm font-medium text-muted-foreground mr-2">Dificultad:</span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm font-medium text-muted-foreground">Dificultad:</span>
                 <Badge
                   variant={selectedDifficulty === null ? "default" : "outline"}
-                  className="cursor-pointer"
+                  className="cursor-pointer hover-elevate"
                   onClick={() => setSelectedDifficulty(null)}
                   data-testid="filter-difficulty-all"
                 >
@@ -243,7 +219,7 @@ export default function Dashboard({ onLogout, onViewWriteup, isDarkMode, onToggl
                   <Badge
                     key={difficulty}
                     variant={selectedDifficulty === difficulty ? "default" : "outline"}
-                    className="cursor-pointer"
+                    className="cursor-pointer hover-elevate"
                     onClick={() => setSelectedDifficulty(difficulty)}
                     data-testid={`filter-difficulty-${difficulty.toLowerCase()}`}
                   >
@@ -262,12 +238,36 @@ export default function Dashboard({ onLogout, onViewWriteup, isDarkMode, onToggl
               Writeups Disponibles
             </h2>
             <div className="text-sm text-muted-foreground" data-testid="text-results-count">
-              {filteredWriteups.length} de {mockWriteups.length} writeups
+              {filteredWriteups.length} de {writeups.length} writeups
             </div>
           </div>
           
-          {filteredWriteups.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {writeups.length === 0 ? (
+            <Card>
+              <CardContent className="flex flex-col items-center justify-center py-16">
+                <Shield className="h-16 w-16 text-muted-foreground mb-6" />
+                <h3 className="text-xl font-mono font-medium mb-3">Plataforma Lista</h3>
+                <p className="text-muted-foreground text-center max-w-md">
+                  La plataforma está configurada y lista para recibir writeups. 
+                  Los writeups aparecerán aquí una vez que sean agregados al sistema.
+                </p>
+                <div className="mt-6 text-sm text-muted-foreground">
+                  <p className="font-medium mb-2">Categorías disponibles:</p>
+                  <div className="flex flex-wrap gap-1 justify-center max-w-2xl">
+                    {availableCategories.slice(0, 8).map(category => (
+                      <Badge key={category} variant="outline" className="text-xs">
+                        {category}
+                      </Badge>
+                    ))}
+                    <Badge variant="outline" className="text-xs">
+                      +{availableCategories.length - 8} más
+                    </Badge>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ) : filteredWriteups.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
               {filteredWriteups.map(writeup => (
                 <WriteupCard 
                   key={writeup.id} 
